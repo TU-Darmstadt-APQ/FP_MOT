@@ -41,7 +41,7 @@ jobs:
           permission-contents: read
 
       - name: Update APQ logo
-        uses: Quantum-Electronic-Devices/sync_assets@2890caf68c4623fc75fd6bc4c0708798c56cd8ac # v1.2.1
+        uses: Quantum-Electronic-Devices/sync_assets@d8fbee357685358d1470890587a6a3432b549a11 # v1.3.0
         with:
           repository: TU-Darmstadt-APQ/APQ-Logo
           version_file: .apq-logo.version
