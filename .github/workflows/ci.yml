@@ -28,19 +28,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Setup SSH keys
+      # The GITHUB_TOKEN cannot read other private repositories. This token is read-only and expires after an hour.
+      - name: Create a token for the private repositories
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APQ_CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.APQ_CI_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: APQ-CI
+          permission-contents: read
+
+      - name: Checkout submodules
         env:
-          SSH_AUTH_SOCK: /tmp/ssh_agent.sock
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        # The token is only passed to git through the environment, so it is not visible to the LaTeX build
         run: |
-          ssh-agent -a $SSH_AUTH_SOCK > /dev/null
-          ssh-add - <<< "${{ secrets.APQ_CI_DEPLOY_KEY }}"
-        shell: bash
-
-      - name: Checkout submodules using SSH
-        env:
-          SSH_AUTH_SOCK: /tmp/ssh_agent.sock
-        run: git -c url.git@github.com:.insteadOf=https://github.com/ submodule update --init --recursive
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' \
+            submodule update --init --recursive
         shell: bash
 
       - name: Build PDF

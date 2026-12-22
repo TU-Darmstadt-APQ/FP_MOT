@@ -29,10 +29,21 @@ jobs:
         with:
           persist-credentials: false
 
+      # The GITHUB_TOKEN cannot read other private repositories. This token is read-only and expires after an hour.
+      - name: Create a token for the private repositories
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APQ_CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.APQ_CI_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: APQ-Logo
+          permission-contents: read
+
       - name: Update APQ logo
         uses: Quantum-Electronic-Devices/sync_assets@2890caf68c4623fc75fd6bc4c0708798c56cd8ac # v1.2.1
         with:
           repository: TU-Darmstadt-APQ/APQ-Logo
           version_file: .apq-logo.version
-          remote-token: ${{ secrets.APQ_LOGO_PA }}
+          remote-token: ${{ steps.app-token.outputs.token }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
