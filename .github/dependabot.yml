@@ -18,3 +18,7 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    # No cooldown: all submodules are our own, their updates are picked up at once
+    cooldown:
+      exclude:
+        - "*"
